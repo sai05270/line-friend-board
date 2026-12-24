@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINE友達募集掲示板</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:sans-serif;background:linear-gradient(135deg,#e5fff7,#f5edff);color:#333}
+header{background:linear-gradient(120deg,#24cba0,#65b8e8);color:white;text-align:center;padding:30px 15px}
+header h1{margin:0;font-size:25px}
+header p{margin:10px 0 0}
+main{max-width:650px;margin:22px auto;padding:0 14px}
+.card{background:white;border-radius:18px;padding:20px;margin-bottom:18px;box-shadow:0 5px 18px #a5cfc744}
+h2{font-size:19px;color:#25a98b;margin-top:0}
+input,select,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{border:0;border-radius:12px;padding:13px 18px;background:#20b997;color:white;font-size:16px;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.post{border:1px solid #e7eeee;border-radius:13px;padding:14px;margin-top:12px}
+.post h3{margin:0 0 8px;color:#249d83}
+.meta{font-size:12px;color:#888}
+.tag{display:inline-block;background:#e4f9f2;color:#19896f;padding:4px 9px;border-radius:20px;font-size:12px}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>💚 LINE友達募集掲示板</h1>
+<p>全国の友達・恋人候補とつながろう！</p>
+</header>
+<main>
+<section class="card">
+<h2>🌸 募集を投稿する</h2>
+<form id="postForm">
+<label>募集カテゴリー</label>
+<select id="category" required>
+<option value="友達募集">友達募集</option>
+<option value="恋人探し">恋人探し</option>
+<option value="趣味友達">趣味友達</option>
+</select>
+<label>ニックネーム</label>
+<input id="nickname" maxlength="20" placeholder="ニックネーム" required>
+<label>年齢</label>
+<input id="age" type="number" min="18" max="120" placeholder="18歳以上" required>
+<label>地域</label>
+<input id="area" maxlength="30" placeholder="例：静岡県" required>
+<label>自己紹介・メッセージ</label>
+<textarea id="message" maxlength="300" rows="4" placeholder="自己紹介を書いてね" required></textarea>
+<button type="submit">投稿する</button>
+</form>
+<p class="meta">※現在は18歳以上の方を対象とした試作版です。LINE IDなどの連絡先は投稿しないでください。</p>
+</section>
+<section class="card">
+<h2>🔎 みんなの募集</h2>
+<div id="posts"><p>まだ投稿はありません。</p></div>
+</section>
+</main>
+<footer>LINE友達募集掲示板<br>安全に楽しく交流しましょう。</footer>
+<script>
+const form=document.getElementById('postForm');
+const posts=document.getElementById('posts');
+form.addEventListener('submit',function(e){
+e.preventDefault();
+const data={
+category:document.getElementById('category').value,
+nickname:document.getElementById('nickname').value,
+age:document.getElementById('age').value,
+area:document.getElementById('area').value,
+message:document.getElementById('message').value
+};
+const empty=posts.querySelector('p');
+if(empty) posts.innerHTML='';
+const item=document.createElement('article');
+item.className='post';
+const title=document.createElement('h3');
+title.textContent=data.category;
+const meta=document.createElement('p');
+meta.className='meta';
+meta.textContent=data.nickname+'・'+data.age+'歳・'+data.area;
+const msg=document.createElement('p');
+msg.textContent=data.message;
+item.append(title,meta,msg);
+posts.prepend(item);
+form.reset();
+});
+</script>
+</body>
+</html>
