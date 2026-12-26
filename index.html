@@ -179,7 +179,7 @@ form.addEventListener('submit', async (e) => {
   submitButton.textContent = '投稿する';
 
   if (error) {
-    notice.textContent = '投稿できませんでした。設定を確認してください。';
+    notice.textContent = '投稿エラー: ' + error.message;
     console.error(error);
     return;
   }
