@@ -187,7 +187,130 @@ form.addEventListener('submit', async (e) => {
   notice.textContent = '投稿を受け付けました！公開前に確認を行います。';
   form.reset();
 });
+// 管理者ログイン機能
+const adminLogin = document.createElement('section');
+adminLogin.innerHTML = `
+  <h2>管理者ログイン</h2>
+  <input id="adminEmail" type="email" placeholder="管理者メールアドレス">
+  <input id="adminPassword" type="password" placeholder="パスワード">
+  <button id="adminLoginButton">ログイン</button>
+  <button id="adminLogoutButton" style="display:none;">ログアウト</button>
+  <p id="adminNotice"></p>
+  <div id="adminPosts"></div>
+`;
+document.body.appendChild(adminLogin);
+  // 管理者ログイン・投稿管理
+const adminEmail = document.getElementById('adminEmail');
+const adminPassword = document.getElementById('adminPassword');
+const adminLoginButton = document.getElementById('adminLoginButton');
+const adminLogoutButton = document.getElementById('adminLogoutButton');
+const adminNotice = document.getElementById('adminNotice');
+const adminPosts = document.getElementById('adminPosts');
 
+async function showAdminPosts() {
+  adminPosts.replaceChildren();
+  adminNotice.textContent = '投稿を読み込み中...';
+
+  const { data, error } = await supabase
+    .from('posts')
+    .select('id, category, nickname, age, region, message, status, is_active')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    adminNotice.textContent = '投稿の取得に失敗しました。';
+    return;
+  }
+
+  adminNotice.textContent = '管理者ログイン中';
+
+  data.forEach(post => {
+    const item = document.createElement('section');
+    const info = document.createElement('p');
+    info.textContent =
+      `${post.category} / ${post.nickname || '匿名'} / ${post.age || ''}歳`;
+
+    const message = document.createElement('p');
+    message.textContent = post.message || '';
+
+    const status = document.createElement('p');
+    status.textContent =
+      post.status === 'published' && post.is_active
+        ? '公開中'
+        : '非公開・未承認';
+
+    const button = document.createElement('button');
+    const willPublish =
+      !(post.status === 'published' && post.is_active);
+
+    button.textContent = willPublish ? '公開する' : '非公開にする';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error } = await supabase
+        .from('posts')
+        .update({
+          status: willPublish ? 'published' : 'pending',
+          is_active: willPublish
+        })
+        .eq('id', post.id);
+
+      if (error) {
+        adminNotice.textContent = '更新に失敗しました。';
+        button.disabled = false;
+        return;
+      }
+
+      await showAdminPosts();
+      await loadPosts();
+    });
+
+    item.append(info, message, status, button);
+    adminPosts.appendChild(item);
+  });
+}
+
+adminLoginButton.addEventListener('click', async () => {
+  adminNotice.textContent = 'ログイン確認中...';
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email: adminEmail.value.trim(),
+    password: adminPassword.value
+  });
+
+  if (error) {
+    adminNotice.textContent = 'ログインできませんでした。';
+    return;
+  }
+
+  const { data, error: adminError } =
+    await supabase.rpc('is_admin');
+
+  if (adminError || data !== true) {
+    await supabase.auth.signOut();
+    adminNotice.textContent = '管理者権限がありません。';
+    return;
+  }
+
+  adminLoginButton.style.display = 'none';
+  adminEmail.style.display = 'none';
+  adminPassword.style.display = 'none';
+  adminLogoutButton.style.display = 'inline-block';
+
+  await showAdminPosts();
+});
+
+adminLogoutButton.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+
+  adminLoginButton.style.display = 'inline-block';
+  adminEmail.style.display = 'inline-block';
+  adminPassword.style.display = 'inline-block';
+  adminLogoutButton.style.display = 'none';
+
+  adminPosts.replaceChildren();
+  adminNotice.textContent = 'ログアウトしました。';
+});
 loadPosts();
 </script>
 </body>
