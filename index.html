@@ -312,6 +312,43 @@ adminLogoutButton.addEventListener('click', async () => {
   adminNotice.textContent = 'ログアウトしました。';
 });
 loadPosts();
+  // パスワード再設定画面
+const resetSection = document.createElement('section');
+resetSection.style.display = 'none';
+resetSection.innerHTML = `
+  <h2>管理者パスワード再設定</h2>
+  <input id="newAdminPassword" type="password" placeholder="新しいパスワード">
+  <button id="saveNewPassword">パスワードを変更</button>
+  <p id="resetNotice"></p>
+`;
+document.body.appendChild(resetSection);
+
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === 'PASSWORD_RECOVERY' && session) {
+    resetSection.style.display = 'block';
+  }
+});
+
+document.getElementById('saveNewPassword').addEventListener('click', async () => {
+  const newPassword = document.getElementById('newAdminPassword').value;
+  const resetNotice = document.getElementById('resetNotice');
+
+  if (newPassword.length < 8) {
+    resetNotice.textContent = 'パスワードは8文字以上にしてください。';
+    return;
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: newPassword
+  });
+
+  if (error) {
+    resetNotice.textContent = '変更できませんでした。もう一度お試しください。';
+    return;
+  }
+
+  resetNotice.textContent = 'パスワードを変更しました！';
+});
 </script>
 </body>
 </html>
