@@ -125,7 +125,46 @@ async function loadPosts() {
 
     const msg = document.createElement('p');
     msg.textContent = post.message || post.body || '';
+const reportButton = document.createElement('button');
+reportButton.textContent = 'この投稿を通報する';
 
+reportButton.addEventListener('click', async () => {
+  const reason = prompt(
+    '通報理由を入力してください。\n不適切な内容・迷惑行為・個人情報・詐欺や勧誘・その他'
+  );
+
+  if (!reason) return;
+
+  const allowedReasons = [
+    '不適切な内容',
+    '迷惑行為・嫌がらせ',
+    '個人情報の掲載',
+    '詐欺・勧誘',
+    'その他'
+  ];
+
+  if (!allowedReasons.includes(reason)) {
+    alert('表示された通報理由から選んでください。');
+    return;
+  }
+
+  const { error } = await supabase
+    .from('reports')
+    .insert({
+      post_id: post.id,
+      reason: reason
+    });
+
+  if (error) {
+    alert('通報できませんでした。');
+    return;
+  }
+
+  alert('通報を受け付けました。');
+});
+
+item.appendChild(reportButton);
+    
     item.append(title, meta, msg);
     posts.appendChild(item);
   });
