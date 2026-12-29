@@ -129,13 +129,7 @@ const reportButton = document.createElement('button');
 reportButton.textContent = 'この投稿を通報する';
 
 reportButton.addEventListener('click', async () => {
-  const reason = prompt(
-    '通報理由を入力してください。\n不適切な内容・迷惑行為・個人情報・詐欺や勧誘・その他'
-  );
-
-  if (!reason) return;
-
-  const allowedReasons = [
+  const reasons = [
     '不適切な内容',
     '迷惑行為・嫌がらせ',
     '個人情報の掲載',
@@ -143,8 +137,16 @@ reportButton.addEventListener('click', async () => {
     'その他'
   ];
 
-  if (!allowedReasons.includes(reason)) {
-    alert('表示された通報理由から選んでください。');
+  const choice = prompt(
+    '通報理由を番号で選んでください。\n1. 不適切な内容\n2. 迷惑行為・嫌がらせ\n3. 個人情報の掲載\n4. 詐欺・勧誘\n5. その他'
+  );
+
+  if (!choice) return;
+
+  const index = Number(choice) - 1;
+
+  if (!Number.isInteger(index) || index < 0 || index >= reasons.length) {
+    alert('1〜5の番号で選んでください。');
     return;
   }
 
@@ -152,7 +154,7 @@ reportButton.addEventListener('click', async () => {
     .from('reports')
     .insert({
       post_id: post.id,
-      reason: reason
+      reason: reasons[index]
     });
 
   if (error) {
