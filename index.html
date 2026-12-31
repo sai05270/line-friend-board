@@ -150,12 +150,22 @@ reportButton.addEventListener('click', async () => {
     return;
   }
 
-  const { error } = await supabase
-    .from('reports')
-    .insert({
-      post_id: post.id,
-      reason: reasons[index]
-    });
+  const { data, error } = await supabase
+  .from('reports')
+  .insert({
+    post_id: post.id,
+    reason: reasons[index]
+  })
+  .select();
+
+console.log('通報結果:', { data, error });
+
+if (error) {
+  alert('通報エラー: ' + error.message);
+  return;
+}
+
+alert('通報を受け付けました。');
 
   if (error) {
     alert('通報エラー: ' + error.message);
