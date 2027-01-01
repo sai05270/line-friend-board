@@ -166,13 +166,6 @@ if (error) {
 }
 
 alert('通報を受け付けました。');
-
-  if (error) {
-    alert('通報エラー: ' + error.message);
-    return;
-  }
-
-  alert('通報を受け付けました。');
 });
 
 item.appendChild(reportButton);
@@ -248,6 +241,7 @@ adminLogin.innerHTML = `
   <button id="adminLogoutButton" style="display:none;">ログアウト</button>
   <p id="adminNotice"></p>
   <div id="adminPosts"></div>
+  <div id="adminReports"></div>
 `;
 document.body.appendChild(adminLogin);
   // 管理者ログイン・投稿管理
@@ -257,7 +251,87 @@ const adminLoginButton = document.getElementById('adminLoginButton');
 const adminLogoutButton = document.getElementById('adminLogoutButton');
 const adminNotice = document.getElementById('adminNotice');
 const adminPosts = document.getElementById('adminPosts');
+const adminReports = document.getElementById('adminReports');
+  // 管理者用・通報一覧
+async function showAdminReports() {
+  adminReports.replaceChildren();
 
+  const heading = document.createElement('h2');
+  heading.textContent = '通報一覧';
+  adminReports.appendChild(heading);
+
+  const { data, error } = await supabase
+    .from('reports')
+    .select('id, post_id, reason, created_at, is_resolved')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    adminReports.textContent = '通報の取得に失敗しました。';
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    adminReports.append('現在、通報はありません。');
+    return;
+  }
+
+  for (const report of data) {
+    const item = document.createElement('div');
+    item.className = 'post';
+
+    const reason = document.createElement('p');
+    reason.textContent = '通報理由：' + report.reason;
+
+    const date = document.createElement('p');
+    date.textContent = '通報日時：' +
+      new Date(report.created_at).toLocaleString('ja-JP');
+
+    const postInfo = document.createElement('p');
+
+    const { data: post } = await supabase
+      .from('posts')
+      .select('category, nickname, message, body')
+      .eq('id', report.post_id)
+      .maybeSingle();
+
+    postInfo.textContent = post
+      ? '対象投稿：' + post.category + ' / ' +
+        (post.nickname || '匿名') + ' / ' +
+        (post.message || post.body || '')
+      : '対象の投稿は確認できません。';
+
+    const status = document.createElement('p');
+    status.textContent = report.is_resolved
+      ? '対応済み'
+      : '未対応';
+
+    const button = document.createElement('button');
+    button.textContent = report.is_resolved
+      ? '未対応に戻す'
+      : '対応済みにする';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error } = await supabase
+        .from('reports')
+        .update({ is_resolved: !report.is_resolved })
+        .eq('id', report.id);
+
+      if (error) {
+        alert('更新に失敗しました：' + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      await showAdminReports();
+    });
+
+    item.append(reason, date, postInfo, status, button);
+    adminReports.appendChild(item);
+  }
+}
 async function showAdminPosts() {
   adminPosts.replaceChildren();
   adminNotice.textContent = '投稿を読み込み中...';
@@ -349,6 +423,7 @@ adminLoginButton.addEventListener('click', async () => {
   adminLogoutButton.style.display = 'inline-block';
 
   await showAdminPosts();
+  await showAdminReports();
 });
 
 adminLogoutButton.addEventListener('click', async () => {
@@ -360,6 +435,7 @@ adminLogoutButton.addEventListener('click', async () => {
   adminLogoutButton.style.display = 'none';
 
   adminPosts.replaceChildren();
+  adminReports.replaceChildren();
   adminNotice.textContent = 'ログアウトしました。';
 });
 loadPosts();
