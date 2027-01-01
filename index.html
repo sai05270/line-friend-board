@@ -61,7 +61,7 @@ footer{text-align:center;padding:25px;color:#777;font-size:12px}
 
 <button id="submitButton" type="submit">投稿する</button>
 </form>
-<p class="meta">※18歳以上対象です。LINE ID・電話番号などの個人連絡先は投稿しないでください。投稿は確認後に公開されます。</p>
+<p class="meta">※18歳以上対象です。LINE ID等の交換は自己責任で行ってください。他人の連絡先を無断で掲載することは禁止です。投稿は確認後に公開されます。</p>
 <p id="notice" role="status"></p>
 </section>
 
@@ -476,15 +476,16 @@ document.getElementById('saveNewPassword').addEventListener('click', async () =>
 
   resetNotice.textContent = 'パスワードを変更しました！';
 });
+
 </script>
-  <footer style="margin-top:40px;padding:25px 15px;background:#ffffff;text-align:center;border-top:2px solid #e5d5ff;">
+
+<footer style="margin-top:40px;padding:25px 15px;background:#ffffff;text-align:center;border-top:2px solid #e5d5ff;">
   <details style="text-align:left;max-width:600px;margin:auto;">
     <summary style="font-weight:bold;cursor:pointer;color:#7041a6;">
       利用規約・禁止事項
     </summary>
 
     <h3>LINE友達募集掲示板 利用規約</h3>
-
     <p>当掲示板を利用する方は、以下の内容に同意したものとします。</p>
 
     <h4>1. 利用資格</h4>
@@ -516,5 +517,38 @@ document.getElementById('saveNewPassword').addEventListener('click', async () =>
     © LINE友達募集掲示板
   </p>
 </footer>
+
+<footer style="margin-top:20px;padding:25px 15px;background:#ffffff;text-align:left;border-top:1px solid #e5d5ff;">
+  <details style="max-width:600px;margin:auto;">
+    <summary style="font-weight:bold;cursor:pointer;color:#7041a6;">
+      プライバシーポリシー
+    </summary>
+
+    <h3>個人情報の取り扱いについて</h3>
+    <p>当掲示板では、投稿時に入力されたニックネーム、年齢、性別、地域、メッセージなどの情報を取り扱います。</p>
+
+    <h4>1. 利用目的</h4>
+    <p>投稿の掲載、内容確認、不正利用の防止、通報への対応、サービスの運営に利用します。</p>
+
+    <h4>2. 情報の公開</h4>
+    <p>承認された投稿は、掲示板の利用者に公開されます。個人を特定できる情報や他人の連絡先を無断で投稿しないでください。</p>
+
+    <h4>3. 情報の管理</h4>
+    <p>取得した情報は適切に管理し、不正アクセスや漏えいの防止に努めます。</p>
+
+    <h4>4. 第三者への提供</h4>
+    <p>法令に基づく場合などを除き、本人の同意なく個人情報を第三者に提供しません。</p>
+
+    <h4>5. 広告について</h4>
+    <p>当掲示板では、今後広告を掲載する場合があります。広告配信事業者がCookie等を使用することがあります。</p>
+
+    <h4>6. お問い合わせ</h4>
+    <p>個人情報の取り扱いに関するお問い合わせは、管理者までご連絡ください。</p>
+
+    <h4>7. ポリシーの変更</h4>
+    <p>必要に応じて本ポリシーを変更する場合があります。</p>
+  </details>
+</footer>
+
 </body>
 </html>
