@@ -243,7 +243,8 @@ adminLogin.innerHTML = `
   <div id="adminPosts"></div>
   <div id="adminReports"></div>
 `;
-document.body.appendChild(adminLogin);
+adminLogin.className = 'card';
+document.querySelector('main').appendChild(adminLogin);
   // 管理者ログイン・投稿管理
 const adminEmail = document.getElementById('adminEmail');
 const adminPassword = document.getElementById('adminPassword');
