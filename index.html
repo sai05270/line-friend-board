@@ -80,13 +80,6 @@ const SUPABASE_URL = 'https://dpuctcrezoprybgevhij.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_oeWjr7MISyPwAk70e94ApA_uST5I07b';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-supabase.auth.getSession().then(({ data, error }) => {
-  console.log('認証状態:', {
-    error,
-    hasSession: !!data.session,
-    userId: data.session?.user?.id ?? null
-  });
-});
   
 const form = document.getElementById('postForm');
 const posts = document.getElementById('posts');
